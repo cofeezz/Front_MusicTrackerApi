@@ -1,20 +1,23 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { GENRES } from '../utils/genres';
 import { colors, radius, spacing } from '../theme';
 
-export default function Chips({ label, options, value, onChange }) {
+export default function GenrePicker({ value, onChange }) {
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>Gênero</Text>
       <View style={styles.row}>
-        {options.map((option) => {
-          const selected = option.value === value;
+        {GENRES.map((genre) => {
+          const active = genre.value === value;
           return (
             <Pressable
-              key={option.value}
-              onPress={() => onChange(option.value)}
-              style={[styles.chip, selected && styles.chipSelected]}
+              key={genre.value}
+              onPress={() => onChange(genre.value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={[styles.pill, active && styles.pillActive]}
             >
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{option.label}</Text>
+              <Text style={[styles.pillText, active && styles.pillTextActive]}>{genre.label}</Text>
             </Pressable>
           );
         })}
@@ -30,30 +33,31 @@ const styles = StyleSheet.create({
   label: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  chip: {
+  pill: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
   },
-  chipSelected: {
+  pillActive: {
     borderColor: colors.accent,
     backgroundColor: colors.accentSoft,
   },
-  chipText: {
-    color: colors.muted,
-    fontSize: 13,
-  },
-  chipTextSelected: {
+  pillText: {
     color: colors.text,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  pillTextActive: {
+    color: colors.accentDark,
   },
 });

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../theme';
 
-export default function TrackItem({ name, artistName, selected, onPress }) {
+export default function TrackItem({ name, artistName, selected, onPress, onEdit }) {
   return (
     <Pressable onPress={onPress} style={[styles.row, selected && styles.rowSelected]}>
       <View style={styles.texts}>
@@ -9,6 +9,11 @@ export default function TrackItem({ name, artistName, selected, onPress }) {
         <Text style={styles.artist} numberOfLines={1}>{artistName}</Text>
       </View>
       {selected ? <Text style={styles.check}>Selecionada</Text> : null}
+      {onEdit ? (
+        <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`Editar ${name}`} hitSlop={8}>
+          <Text style={styles.edit}>Editar</Text>
+        </Pressable>
+      ) : null}
     </Pressable>
   );
 }
@@ -45,6 +50,11 @@ const styles = StyleSheet.create({
   check: {
     color: colors.accent,
     fontSize: 12,
+    fontWeight: '700',
+  },
+  edit: {
+    color: colors.accentDark,
+    fontSize: 13,
     fontWeight: '700',
   },
 });

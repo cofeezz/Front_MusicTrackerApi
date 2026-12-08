@@ -33,8 +33,8 @@ Desktop.ini
 *.temp
 
 # Builds nativos
-android/
-ios/
+/android/
+/ios/
 
 # Certificados e credenciais
 *.jks

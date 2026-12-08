@@ -21,7 +21,7 @@ function embeddedItems(data) {
   return Object.values(data._embedded).flat();
 }
 
-async function request(path, { method = 'GET', body, apiKey, version } = {}) {
+async function request(path, { method = 'GET', body, apiKey, version, idempotencyKey } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -33,7 +33,9 @@ async function request(path, { method = 'GET', body, apiKey, version } = {}) {
     headers['X-API-Version'] = version;
   }
   let pendingId = null;
-  if (method === 'POST') {
+  if (method === 'POST' && idempotencyKey) {
+    headers['X-Idempotency-Key'] = idempotencyKey;
+  } else if (method === 'POST') {
     pendingId = `${path}|${apiKey || ''}|${JSON.stringify(body === undefined ? null : body)}`;
     if (!pendingKeys.has(pendingId)) {
       pendingKeys.set(pendingId, newIdempotencyKey());
@@ -93,26 +95,30 @@ export function revokeApiKey(id, apiKey) {
   return request(`/api-keys/${id}`, { method: 'DELETE', apiKey });
 }
 
-export async function searchTracks(name) {
-  const data = await request(`/tracks/search?name=${encodeURIComponent(name)}&size=10`);
+export async function searchTracks(name, size = 10) {
+  const data = await request(`/tracks/search?name=${encodeURIComponent(name)}&size=${size}`);
   return embeddedItems(data);
 }
 
-export async function searchArtists(name) {
-  const data = await request(`/artists/search?name=${encodeURIComponent(name)}&size=10`);
+export async function searchArtists(name, size = 10) {
+  const data = await request(`/artists/search?name=${encodeURIComponent(name)}&size=${size}`);
   return embeddedItems(data);
 }
 
-export function createArtist({ name, genre }, apiKey) {
-  return request('/artists', { method: 'POST', body: { name, genre }, apiKey });
+export function createArtist({ name, genre }, apiKey, idempotencyKey) {
+  return request('/artists', { method: 'POST', body: { name, genre }, apiKey, idempotencyKey });
 }
 
-export function createTrack({ name, artistId }, apiKey) {
-  return request('/tracks', { method: 'POST', body: { name, artistId }, apiKey });
+export function createTrack({ name, artistId }, apiKey, idempotencyKey) {
+  return request('/tracks', { method: 'POST', body: { name, artistId }, apiKey, idempotencyKey });
 }
 
-export function createListen({ userId, trackId, durationSeconds }, apiKey) {
-  return request('/listens', { method: 'POST', body: { userId, trackId, durationSeconds }, apiKey });
+export function createListen({ userId, trackId, durationSeconds, listenedAt }, apiKey, idempotencyKey) {
+  const body = { userId, trackId, durationSeconds };
+  if (listenedAt) {
+    body.listenedAt = listenedAt;
+  }
+  return request('/listens', { method: 'POST', body, apiKey, idempotencyKey });
 }
 
 export async function fetchRanking({ userId, monthly, limit }, apiKey) {
@@ -127,4 +133,84 @@ export async function fetchRanking({ userId, monthly, limit }, apiKey) {
     totalMinutes:
       item.totalMinutes !== undefined ? item.totalMinutes : Math.round(item.totalSeconds / 6) / 10,
   }));
+}
+
+async function requestPage(path, options) {
+  const data = await request(path, options);
+  return {
+    items: embeddedItems(data),
+    totalPages: data && data.page ? data.page.totalPages : 1,
+  };
+}
+
+export function fetchPlaylists({ page = 0, size = 10 } = {}) {
+  return requestPage(`/playlists?page=${page}&size=${size}`);
+}
+
+export function fetchPlaylist(id) {
+  return request(`/playlists/${id}`);
+}
+
+export function createPlaylist({ name }, apiKey) {
+  return request('/playlists', { method: 'POST', body: { name }, apiKey });
+}
+
+export function deletePlaylist(id, apiKey) {
+  return request(`/playlists/${id}`, { method: 'DELETE', apiKey });
+}
+
+export function addTrackToPlaylist(playlistId, trackId, apiKey) {
+  return request(`/playlists/${playlistId}/tracks/${trackId}`, { method: 'POST', apiKey });
+}
+
+export function removeTrackFromPlaylist(playlistId, trackId, apiKey) {
+  return request(`/playlists/${playlistId}/tracks/${trackId}`, { method: 'DELETE', apiKey });
+}
+
+export function fetchAccount(userId, apiKey) {
+  return request(`/users/${userId}`, { apiKey });
+}
+
+export function deleteAccount(userId, apiKey) {
+  return request(`/users/${userId}`, { method: 'DELETE', apiKey });
+}
+
+export async function fetchProfile(userId, apiKey) {
+  try {
+    return await request(`/profiles/by-user/${userId}`, { apiKey });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export function saveProfile({ id, userId, bio, avatarUrl }, apiKey) {
+  const body = { userId, bio: bio || null, avatarUrl: avatarUrl || null };
+  if (id) {
+    return request(`/profiles/${id}`, { method: 'PUT', body, apiKey });
+  }
+  return request('/profiles', { method: 'POST', body, apiKey });
+}
+
+export function deleteProfile(id, apiKey) {
+  return request(`/profiles/${id}`, { method: 'DELETE', apiKey });
+}
+
+export function fetchCommunityComparison({ userId, limit = 10 }, apiKey) {
+  return request(`/stats/community/comparison?userId=${userId}&limit=${limit}`, { apiKey });
+}
+
+export async function fetchCommunityTop({ limit = 10 }, apiKey) {
+  const data = await request(`/stats/community/top-tracks?limit=${limit}`, { apiKey });
+  return Array.isArray(data) ? data : [];
+}
+
+export function updateArtist(id, { name, genre }, apiKey) {
+  return request(`/artists/${id}`, { method: 'PUT', body: { name, genre }, apiKey });
+}
+
+export function deleteArtist(id, apiKey) {
+  return request(`/artists/${id}`, { method: 'DELETE', apiKey });
 }
