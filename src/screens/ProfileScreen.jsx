@@ -6,6 +6,7 @@ import Message from '@components/Message';
 import Screen from '@components/Screen';
 import Section from '@components/Section';
 import TextField from '@components/TextField';
+import { useListenQueue } from '@context/ListenQueueContext';
 import { useSession } from '@context/SessionContext';
 import { deleteAccount, deleteProfile, fetchAccount, fetchProfile, saveProfile } from '@api';
 import { confirmAction } from '@utils/confirm';
@@ -14,6 +15,7 @@ import { useFocusLoad } from '@utils/useFocusLoad';
 
 export default function ProfileScreen({ navigation }) {
   const { session, authed, logout, accountDeleted } = useSession();
+  const { forgetAccount } = useListenQueue();
   const [account, setAccount] = useState(null);
   const [profile, setProfile] = useState(null);
   const [bio, setBio] = useState('');
@@ -87,6 +89,7 @@ export default function ProfileScreen({ navigation }) {
       () =>
         run(async () => {
           await authed((current) => deleteAccount(current.userId, current.apiKey));
+          await forgetAccount();
           accountDeleted();
         })
     );

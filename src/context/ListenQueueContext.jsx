@@ -267,6 +267,17 @@ export function ListenQueueProvider({ children }) {
     [session, commit, flush]
   );
 
+  const forgetAccount = useCallback(async () => {
+    if (!session) {
+      return;
+    }
+    store.current.entries = [];
+    store.current.lastfm = null;
+    setEntries([]);
+    setLastfm(null);
+    await AsyncStorage.multiRemove([storageKey(session.userId), lastfmKey(session.userId)]).catch(() => {});
+  }, [session]);
+
   const dismissFailed = useCallback(() => {
     commit(store.current.entries.filter((entry) => entry.status !== 'failed'));
   }, [commit]);
@@ -282,12 +293,13 @@ export function ListenQueueProvider({ children }) {
       enqueue,
       flush: () => flush({ force: true }),
       dismissFailed,
+      forgetAccount,
       lastfm,
       connectLastfm,
       disconnectLastfm,
       syncLastfm: () => syncLastfm({ force: true }),
     };
-  }, [entries, syncing, lastError, enqueue, flush, dismissFailed, lastfm, connectLastfm, disconnectLastfm, syncLastfm]);
+  }, [entries, syncing, lastError, enqueue, flush, dismissFailed, forgetAccount, lastfm, connectLastfm, disconnectLastfm, syncLastfm]);
 
   return <ListenQueueContext.Provider value={value}>{children}</ListenQueueContext.Provider>;
 }

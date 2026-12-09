@@ -1,5 +1,7 @@
 const DEFAULT_GENRE = 'OTHER';
 const MAX_ATTEMPTS = 8;
+const MAX_NAME_LENGTH = 255;
+const CLOCK_SKEW_MS = 60000;
 
 export function normalize(text) {
   return String(text || '')
@@ -60,8 +62,8 @@ export function toApiDateTime(date) {
 }
 
 export function createEntry({ userId, title, artist, durationSeconds, startedAt, trackId }) {
-  const cleanTitle = String(title || '').trim();
-  const cleanArtist = String(artist || '').trim();
+  const cleanTitle = String(title || '').trim().slice(0, MAX_NAME_LENGTH).trim();
+  const cleanArtist = String(artist || '').trim().slice(0, MAX_NAME_LENGTH).trim();
   if (!cleanTitle || !cleanArtist) {
     throw new Error('Informe o nome da música e do artista.');
   }
@@ -69,7 +71,7 @@ export function createEntry({ userId, title, artist, durationSeconds, startedAt,
   if (!Number.isInteger(duration) || duration <= 0) {
     throw new Error('A duração da escuta deve ser maior que zero.');
   }
-  const listenedAt = toApiDateTime(Math.min(new Date(startedAt || Date.now()).getTime(), Date.now()));
+  const listenedAt = toApiDateTime(Math.min(new Date(startedAt || Date.now()).getTime(), Date.now() - CLOCK_SKEW_MS));
   return {
     id: `l-${userId}-${hash(`${normalize(cleanTitle)}|${normalize(cleanArtist)}|${listenedAt}`)}`,
     userId,
