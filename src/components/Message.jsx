@@ -4,7 +4,7 @@ import { colors, radius, spacing } from '../theme';
 const tones = {
   error: colors.danger,
   success: colors.success,
-  info: colors.muted,
+  info: colors.accentDark,
 };
 
 export default function Message({ type = 'info', text }) {

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, shadow, spacing } from '../theme';
 
 export default function Section({ title, subtitle, children }) {
   return (
@@ -18,7 +18,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.white,
+    boxShadow: shadow.soft,
     padding: spacing.lg,
     gap: spacing.lg,
   },

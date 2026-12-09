@@ -23,8 +23,8 @@ export default function TabBar({ tabs, active, onChange }) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.xs,
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
   },
   tabSelected: {
     backgroundColor: colors.accent,
@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   labelSelected: {
-    color: colors.text,
+    color: colors.white,
   },
 });

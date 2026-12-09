@@ -36,14 +36,14 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.border,
+    backgroundColor: colors.accentSoft,
   },
   badgeFirst: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.gold,
   },
   badgeText: {
     color: colors.text,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   texts: {
     flex: 1,

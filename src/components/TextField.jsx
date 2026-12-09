@@ -9,12 +9,14 @@ export default function TextField({
   secureTextEntry = false,
   keyboardType = 'default',
   autoCapitalize = 'none',
+  multiline = false,
 }) {
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, multiline && styles.multiline]}
+        multiline={multiline}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -46,5 +48,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
     color: colors.text,
     fontSize: 15,
+  },
+  multiline: {
+    minHeight: 96,
+    paddingTop: spacing.md,
+    textAlignVertical: 'top',
   },
 });
